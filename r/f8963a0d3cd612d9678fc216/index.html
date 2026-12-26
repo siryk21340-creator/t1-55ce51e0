@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>TargetOne · звіт Google</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#0A0B0F;--surface:#111318;--surface-2:#171A21;--line:rgba(255,255,255,.08);--text:#F5F6F8;--muted:rgba(255,255,255,.72);--hint:rgba(255,255,255,.54);--blue:#0170ED;--blue-text:#5AA2FF;--blue-soft:rgba(1,112,237,.16);--good:#3DD68C;--good-soft:rgba(61,214,140,.12);--bad:#FF6B6B;--bad-soft:rgba(255,107,107,.12);--warn:#E8B478;--warn-soft:rgba(232,180,120,.14);--font:"Onest",system-ui,-apple-system,sans-serif;--mono:"JetBrains Mono","SF Mono",Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:28px}.top svg{height:22px;width:auto}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--hint)}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:6px 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:44px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 18px;max-width:760px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:24px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.kpi b{display:block;font-size:30px;letter-spacing:-.02em;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--hint)}
+.note{border-radius:16px;padding:16px 18px;margin:14px 0;border:1px solid var(--line);background:var(--surface)}
+.note.warn{background:var(--warn-soft);border-color:rgba(232,180,120,.3)}
+.note.blue{background:var(--blue-soft);border-color:rgba(1,112,237,.35)}
+.note p{margin:4px 0}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-variant-numeric:tabular-nums}
+th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--hint);font-weight:500}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--hint);font-size:12px;line-height:1.4;margin-top:2px}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-scale{background:var(--good-soft);color:var(--good)}.t-keep{background:var(--blue-soft);color:var(--blue-text)}
+.t-fix{background:var(--warn-soft);color:var(--warn)}.t-off{background:var(--bad-soft);color:var(--bad)}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+ol.tz{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.tz li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 58px;margin:10px 0;position:relative}
+ol.tz li::before{content:counter(s);position:absolute;left:18px;top:15px;width:26px;height:26px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px}
+ol.tz li b{display:block;margin-bottom:2px}ol.tz li p{margin:2px 0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;color:var(--muted)}
+.gate{min-height:70vh;display:grid;place-items:center;color:var(--hint)}.gate.err{color:var(--bad)}
+footer{margin-top:48px;color:var(--hint);font-size:13px}
+</style></head><body>
+<main id="app"><div class="gate" id="gate"><p id="gateText">Розшифровуємо звіт…</p></div></main>
+<script>
+(async function(){
+  const g=document.getElementById('gate'),t=document.getElementById('gateText');
+  const fail=m=>{t.textContent=m;g.classList.add('err')};
+  const k=location.hash.slice(1); if(!k) return fail('Посилання неповне. Відкрийте його повністю, разом із частиною після знака #.');
+  try{
+    const b=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey('raw',b,'AES-GCM',false,['decrypt']);
+    const r=await fetch('d.bin',{cache:'no-store'}); if(!r.ok) throw 0;
+    const buf=new Uint8Array(await r.arrayBuffer());
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+    const o=JSON.parse(await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+    document.title=o.title; document.getElementById('app').innerHTML=o.html.replace('%%LOGO%%',LOGO);
+  }catch(e){fail('Не вдалося відкрити звіт. Перевірте, що посилання скопійоване повністю.')}
+})();
+const LOGO=`<svg width="3215" height="526" viewBox="0 0 3215 526" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M76.7143 0V76.3797H0V152.437H76.7143V304.874C76.7143 362.508 99.7096 417.78 140.641 458.533C181.573 499.286 237.088 522.181 294.975 522.182H396.977V446.124H294.975C257.349 446.124 221.264 431.242 194.658 404.753C168.052 378.263 153.105 342.336 153.105 304.874V152.437H396.977V76.3797H153.105V0H76.7143Z" fill="white"/>
+<path d="M296.738 194.499C241.378 194.499 196.499 239.181 196.499 294.3C196.499 349.418 241.378 394.1 296.738 394.101C352.098 394.101 396.977 349.418 396.977 294.3C396.977 239.181 352.098 194.499 296.738 194.499ZM296.738 257.933C316.911 257.933 333.264 274.215 333.265 294.3C333.264 314.385 316.911 330.666 296.738 330.666C276.565 330.666 260.212 314.384 260.212 294.3C260.212 274.215 276.565 257.933 296.738 257.933Z" fill="#0170ED"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1106.49 75.8692C1194.33 75.87 1265.36 146.593 1265.36 234.051C1265.36 299.04 1225.28 355.533 1168.74 379.545L1192.71 432.345L1192.72 432.382L1192.74 432.422C1198.91 446.381 1205.62 450.184 1209.61 450.184H1259.47V518.994L1210.82 525.913L1210.22 526H1209.61C1174.04 526 1142.35 504.914 1125.21 468.264L1097.99 410.541L1097.9 410.31C1092.61 397.157 1085.36 392.599 1080.75 392.23H980.152V524.239H904.003V75.8692H1106.49ZM980.152 319.351H1106.49C1149.74 319.35 1189.21 278.328 1189.21 234.051C1189.21 189.187 1150.33 148.753 1106.49 148.752H980.152V319.351Z" fill="white"/>
+<path d="M1529.92 73.525C1583.35 73.5252 1633.25 86.8616 1681.8 117.069L1685.85 119.587V203.902H1618.23L1610.66 163.684C1587.71 153.465 1560.46 149.338 1529.92 149.338C1452.51 149.338 1373.53 210.841 1373.53 299.761C1373.53 388.681 1452.51 450.184 1529.92 450.184C1569.82 450.184 1605.03 435.689 1632.09 413.15V328.868H1490.66V258.919H1708.24V444.441L1706.03 446.885C1662.67 494.919 1599.11 526 1529.92 526C1405.24 526 1297.38 425.047 1297.38 299.761C1297.38 174.475 1405.24 73.525 1529.92 73.525Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M871.26 524.239H794.351L758.998 406.312H559.689L524.333 524.239H447.424L582.221 75.8692H736.466L871.26 524.239ZM580.751 336.363H737.932L680.629 145.818H638.055L580.751 336.363Z" fill="white"/>
+<path d="M2091.55 139.951H1838.16V261.853H2044.41V325.935H1838.16V457.223H2109.23V524.239H1762.01V75.8692H2091.55V139.951Z" fill="white"/>
+<path d="M2521.37 145.818H2368.16V524.239H2292.01V145.818H2138.81V75.8692H2521.37V145.818Z" fill="white"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M2649.61 264.729C2721.99 264.729 2784.28 323.065 2784.28 395.037C2784.28 467.344 2721.99 525.685 2649.61 525.685C2577.56 525.685 2515.28 467.339 2515.28 395.037C2515.28 323.071 2577.56 264.73 2649.61 264.729ZM2649.61 305.879C2596.43 305.879 2556.61 349.927 2556.61 395.037C2556.61 448.03 2603.64 484.535 2649.61 484.536C2703.46 484.536 2742.95 440.162 2742.95 395.037C2742.95 341.089 2694.63 305.879 2649.61 305.879Z" fill="#0170ED"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M3118.22 324.739C3171.88 324.739 3215 368.209 3215 424.871C3215 429.075 3214.65 435.08 3214.28 437.7L3213.85 440.643H3061.98C3069.23 466.624 3091.82 485.564 3118.91 485.564C3150.57 485.564 3166.58 469.211 3172.08 462.769L3174.8 459.587L3200.11 491.404L3198.4 493.537C3193.85 499.2 3169.88 525.685 3118.91 525.685C3063.26 525.685 3018.68 481.614 3018.68 424.871C3018.68 369.881 3062.53 324.74 3118.22 324.739ZM3118.22 365.889C3092.51 365.889 3071.58 380.978 3063.72 401.895H3169.67C3163.99 382.398 3143.23 365.889 3118.22 365.889Z" fill="#0170ED"/>
+<path d="M2924.17 324.739C2943.02 324.739 2960.73 331.003 2973.74 343.867C2986.78 356.753 2994.78 375.948 2994.78 401.208V524.657H2953.45V399.152C2953.45 380.522 2939.9 364.174 2919.7 364.174C2897.23 364.174 2877 375.133 2854.26 392.937V524.657H2812.93V325.767H2846.78L2851.81 352.36C2861.92 345.234 2873.53 338.787 2885.22 333.922C2898.62 328.341 2912.35 324.739 2924.17 324.739Z" fill="#0170ED"/>
+</svg>`;
+</script></body></html>
